@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spark_Dev01 | Developer Portfolio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<header>
+    <div class="container nav">
+      <div class="brand">Spark_Dev01</div>
+      <nav>
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#scripts">Scripts</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="tag">Spark_Dev01</div>
+        <h1>Developer</h1>
+        <p>
+          Roblox scripter and builder with 4+ years of scripting experience and 1 year of building experience.
+          I create advanced gameplay systems, polished UI logic, saving systems, shops, tools, abilities,
+          and clean game mechanics built for strong player experience.
+        </p>
+        <div class="buttons">
+          <a class="btn primary" href="#scripts">View Scripts</a>
+          <a class="btn secondary" href="#contact">Contact Me</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container grid stats">
+        <div class="card">
+          <div class="stat-number">4+</div>
+          <p>Years of Roblox scripting experience</p>
+        </div>
+        <div class="card">
+          <div class="stat-number">1+</div>
+          <p>Year of building experience</p>
+        </div>
+        <div class="card">
+          <div class="stat-number">Lua</div>
+          <p>Advanced systems, modules, remotes, UI, and gameplay logic</p>
+        </div>
+        <div class="card">
+          <div class="stat-number">Clean</div>
+          <p>Organized scripts made for performance and easy updates</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="container">
+        <h2 class="section-title">About Me</h2>
+        <p class="section-text">
+          I am Spark_Dev01, a developer focused on Roblox scripting, game systems, and building.
+          I enjoy creating scripts that feel professional, organized, and powerful inside real gameplay.
+        </p>
+
+        <div class="grid cards">
+          <div class="card">
+            <h3>Advanced Scripting</h3>
+            <p>I work with player data, remote events, ability systems, shops, UI controllers, cooldowns, and gameplay loops.</p>
+          </div>
+          <div class="card">
+            <h3>Building</h3>
+            <p>I have 1 year of building experience, creating clean layouts, maps, and game spaces that support gameplay.</p>
+          </div>
+          <div class="card">
+            <h3>Game Systems</h3>
+            <p>I can create systems for progression, rewards, enemies, tools, upgrades, quests, and player interaction.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="scripts">
+      <div class="container">
+        <h2 class="section-title">Advanced Script Showcase</h2>
+        <p class="section-text">
+          These are portfolio-style script screenshots made directly in the website. They show the type of advanced scripting work I can create.
+        </p>
+
+        <div class="scripts">
+          <div class="script-card">
+            <div class="script-info">
+              <h3>1. Profile Data Save System</h3>
+              <p>Advanced player data template with autosave, leaderstats, session loading, and safe value updates.</p>
+            </div>
+            <div class="window-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+            <pre><code>local DataStoreService = game:GetService("DataStoreService")
+local Players = game:GetService("Players")
+
+local PlayerStore = DataStoreService:GetDataStore("SparkDev_Profile_V1")
+local Profiles = {}
+
+local DEFAULT_DATA = {
+    Coins = 0,
+    Gems = 0,
+    Level = 1,
+    XP = 0,
+    Inventory = {},
+    Equipped = {},
+    LastLogin = 0
+}
+
+local function deepCopy(data)
+    local copy = {}
+    for key, value in pairs(data) do
+        if typeof(value) == "table" then
+            copy[key] = deepCopy(value)
+        else
+            copy[key] = value
+        end
+    end
+    return copy
+end
+
+local function reconcile(savedData)
+    local finalData = deepCopy(DEFAULT_DATA)
+    if typeof(savedData) ~= "table" then
+        return finalData
+    end
+
+    for key, value in pairs(savedData) do
+        finalData[key] = value
+    end
+
+    return finalData
+end
+
+local function createLeaderstats(player, profile)
+    local folder = Instance.new("Folder")
+    folder.Name = "leaderstats"
+    folder.Parent = player
+
+    local coins = Instance.new("IntValue")
+    coins.Name = "Coins"
+    coins.Value = profile.Coins
+    coins.Parent = folder
+
+    local level = Instance.new("IntValue")
+    level.Name = "Level"
+    level.Value = profile.Level
+    level.Parent = folder
+end
+
+local function savePlayer(player)
+    local profile = Profiles[player.UserId]
+    if not profile then return end
+
+    local success, result = pcall(function()
+        PlayerStore:SetAsync("Player_" .. player.UserId, profile)
+    end)
+
+    if not success then
+        warn("Failed to save profile:", player.Name, result)
+    end
+end
+
+Players.PlayerAdded:Connect(function(player)
+    local success, savedData = pcall(function()
+        return PlayerStore:GetAsync("Player_" .. player.UserId)
+    end)
+
+    local profile = reconcile(success and savedData or nil)
+    profile.LastLogin = os.time()
+    Profiles[player.UserId] = profile
+
+    createLeaderstats(player, profile)
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+    savePlayer(player)
+    Profiles[player.UserId] = nil
+end)
+
+task.spawn(function()
+    while true do
+        task.wait(120)
+        for _, player in ipairs(Players:GetPlayers()) do
+            savePlayer(player)
+        end
+    end
+end)</code></pre>
+          </div>
+
+          <div class="script-card">
+            <div class="script-info">
+              <h3>2. Ability Cooldown Combat System</h3>
+              <p>Server-sided ability logic with cooldown checks, validation, damage radius, and anti-spam protection.</p>
+            </div>
+            <div class="window-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+            <pre><code>local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+
+local AbilityRemote = ReplicatedStorage:WaitForChild("AbilityRemote")
+local Cooldowns = {}
+
+local AbilityConfig = {
+    Dash = {Cooldown = 4, Power = 85},
+    Shockwave = {Cooldown = 8, Damage = 35, Radius = 18},
+    Heal = {Cooldown = 12, Amount = 40}
+}
+
+local function canUse(player, abilityName)
+    Cooldowns[player] = Cooldowns[player] or {}
+    local config = AbilityConfig[abilityName]
+    if not config then return false end
+
+    local lastUse = Cooldowns[player][abilityName] or 0
+    if os.clock() - lastUse < config.Cooldown then
+        return false
+    end
+
+    Cooldowns[player][abilityName] = os.clock()
+    return true
+end
+
+local function getHumanoid(player)
+    local character = player.Character
+    if not character then return end
+    return character:FindFirstChildOfClass("Humanoid"), character:FindFirstChild("HumanoidRootPart")
+end
+
+local function useDash(player)
+    local humanoid, root = getHumanoid(player)
+    if not humanoid or not root then return end
+
+    local velocity = Instance.new("LinearVelocity")
+    velocity.Attachment0 = root:FindFirstChildOfClass("Attachment") or Instance.new("Attachment", root)
+    velocity.MaxForce = 50000
+    velocity.VectorVelocity = root.CFrame.LookVector * AbilityConfig.Dash.Power
+    velocity.Parent = root
+
+    task.delay(0.25, function()
+        velocity:Destroy()
+    end)
+end
+
+local function useShockwave(player)
+    local humanoid, root = getHumanoid(player)
+    if not humanoid or not root then return end
+
+    for _, target in ipairs(Players:GetPlayers()) do
+        if target ~= player then
+            local targetHumanoid, targetRoot = getHumanoid(target)
+            if targetHumanoid and targetRoot then
+                local distance = (targetRoot.Position - root.Position).Magnitude
+                if distance <= AbilityConfig.Shockwave.Radius then
+                    targetHumanoid:TakeDamage(AbilityConfig.Shockwave.Damage)
+                end
+            end
+        end
+    end
+end
+
+local function useHeal(player)
+    local humanoid = getHumanoid(player)
+    if not humanoid then return end
+
+    humanoid.Health = math.min(
+        humanoid.MaxHealth,
+        humanoid.Health + AbilityConfig.Heal.Amount
+    )
+end
+
+AbilityRemote.OnServerEvent:Connect(function(player, abilityName)
+    if not canUse(player, abilityName) then return end
+
+    if abilityName == "Dash" then
+        useDash(player)
+    elseif abilityName == "Shockwave" then
+        useShockwave(player)
+    elseif abilityName == "Heal" then
+        useHeal(player)
+    end
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+    Cooldowns[player] = nil
+end)</code></pre>
+          </div>
+
+          <div class="script-card">
+            <div class="script-info">
+              <h3>3. Advanced Shop Purchase Handler</h3>
+              <p>Secure server shop with item validation, currency checks, duplicate prevention, and inventory insertion.</p>
+            </div>
+            <div class="window-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+            <pre><code>local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local PurchaseRemote = ReplicatedStorage:WaitForChild("PurchaseRemote")
+
+local PlayerProfiles = require(script.Parent.PlayerProfiles)
+
+local ShopItems = {
+    SpeedCoil = {
+        Price = 750,
+        Currency = "Coins",
+        Type = "Tool",
+        OnceOnly = true
+    },
+    GravityCoil = {
+        Price = 1200,
+        Currency = "Coins",
+        Type = "Tool",
+        OnceOnly = true
+    },
+    DoubleJump = {
+        Price = 250,
+        Currency = "Gems",
+        Type = "Upgrade",
+        OnceOnly = true
+    },
+    CoinBoost = {
+        Price = 500,
+        Currency = "Coins",
+        Type = "Boost",
+        OnceOnly = false
+    }
+}
+
+local function ownsItem(profile, itemName)
+    for _, ownedItem in ipairs(profile.Inventory) do
+        if ownedItem == itemName then
+            return true
+        end
+    end
+
+    return false
+end
+
+local function chargePlayer(profile, item)
+    local currency = item.Currency
+    local price = item.Price
+
+    if not profile[currency] or profile[currency] < price then
+        return false
+    end
+
+    profile[currency] -= price
+    return true
+end
+
+local function giveItem(profile, itemName, item)
+    if item.Type == "Boost" then
+        profile.ActiveBoosts = profile.ActiveBoosts or {}
+        profile.ActiveBoosts[itemName] = os.time() + 900
+        return
+    end
+
+    table.insert(profile.Inventory, itemName)
+end
+
+PurchaseRemote.OnServerInvoke = function(player, itemName)
+    local profile = PlayerProfiles:Get(player)
+    local item = ShopItems[itemName]
+
+    if not profile then
+        return false, "Profile not loaded"
+    end
+
+    if not item then
+        return false, "Invalid item"
+    end
+
+    if item.OnceOnly and ownsItem(profile, itemName) then
+        return false, "Already owned"
+    end
+
+    if not chargePlayer(profile, item) then
+        return false, "Not enough currency"
+    end
+
+    giveItem(profile, itemName, item)
+    PlayerProfiles:SyncLeaderstats(player)
+
+    return true, "Purchased " .. itemName
+end</code></pre>
+          </div>
+
+          <div class="script-card">
+            <div class="script-info">
+              <h3>4. Enemy AI Patrol And Chase</h3>
+              <p>NPC AI with patrol points, player detection, chase distance, attack cooldown, and path recalculation.</p>
+            </div>
+            <div class="window-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+            <pre><code>local PathfindingService = game:GetService("PathfindingService")
+local Players = game:GetService("Players")
+
+local npc = script.Parent
+local humanoid = npc:WaitForChild("Humanoid")
+local root = npc:WaitForChild("HumanoidRootPart")
+local patrolFolder = workspace:WaitForChild("PatrolPoints")
+
+local DETECT_RADIUS = 75
+local ATTACK_RADIUS = 6
+local DAMAGE = 18
+local ATTACK_COOLDOWN = 1.4
+local lastAttack = 0
+
+local patrolPoints = patrolFolder:GetChildren()
+local patrolIndex = 1
+
+local function getNearestPlayer()
+    local nearestPlayer = nil
+    local nearestDistance = DETECT_RADIUS
+
+    for _, player in ipairs(Players:GetPlayers()) do
+        local character = player.Character
+        local targetRoot = character and character:FindFirstChild("HumanoidRootPart")
+        local targetHumanoid = character and character:FindFirstChildOfClass("Humanoid")
+
+        if targetRoot and targetHumanoid and targetHumanoid.Health > 0 then
+            local distance = (targetRoot.Position - root.Position).Magnitude
+            if distance < nearestDistance then
+                nearestDistance = distance
+                nearestPlayer = player
+            end
+        end
+    end
+
+    return nearestPlayer, nearestDistance
+end
+
+local function moveTo(position)
+    local path = PathfindingService:CreatePath({
+        AgentRadius = 2.5,
+        AgentHeight = 5,
+        AgentCanJump = true
+    })
+
+    path:ComputeAsync(root.Position, position)
+
+    if path.Status ~= Enum.PathStatus.Success then
+        humanoid:MoveTo(position)
+        return
+    end
+
+    for _, waypoint in ipairs(path:GetWaypoints()) do
+        if waypoint.Action == Enum.PathWaypointAction.Jump then
+            humanoid.Jump = true
+        end
+
+        humanoid:MoveTo(waypoint.Position)
+        local reached = humanoid.MoveToFinished:Wait()
+
+        if not reached then
+            break
+        end
+    end
+end
+
+local function attack(player)
+    if os.clock() - lastAttack < ATTACK_COOLDOWN then return end
+    lastAttack = os.clock()
+
+    local character = player.Character
+    local humanoidTarget = character and character:FindFirstChildOfClass("Humanoid")
+    if humanoidTarget then
+        humanoidTarget:TakeDamage(DAMAGE)
+    end
+end
+
+while npc.Parent do
+    local player, distance = getNearestPlayer()
+
+    if player then
+        local targetRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+        if targetRoot then
+            if distance <= ATTACK_RADIUS then
+                attack(player)
+            else
+                moveTo(targetRoot.Position)
+            end
+        end
+    else
+        local point = patrolPoints[patrolIndex]
+        if point then
+            moveTo(point.Position)
+            patrolIndex += 1
+
+            if patrolIndex > #patrolPoints then
+                patrolIndex = 1
+            end
+        end
+    end
+
+    task.wait(0.2)
+end</code></pre>
+          </div>
+
+          <div class="script-card">
+            <div class="script-info">
+              <h3>5. Quest Progression System</h3>
+              <p>Quest tracking system with multiple objectives, event progress, rewards, and completion checking.</p>
+            </div>
+            <div class="window-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+            <pre><code>local QuestService = {}
+QuestService.ActiveQuests = {}
+
+local QuestTemplates = {
+    DailyHunter = {
+        Title = "Daily Hunter",
+        Objectives = {
+            {Id = "DefeatEnemies", Goal = 15},
+            {Id = "CollectCoins", Goal = 500}
+        },
+        Rewards = {
+            Coins = 1200,
+            Gems = 15,
+            XP = 300
+        }
+    },
+
+    BuilderPath = {
+        Title = "Builder Path",
+        Objectives = {
+            {Id = "PlaceObjects", Goal = 25},
+            {Id = "UpgradePlot", Goal = 3}
+        },
+        Rewards = {
+            Coins = 2200,
+            Gems = 35,
+            XP = 600
+        }
+    }
+}
+
+function QuestService:StartQuest(player, questId)
+    local template = QuestTemplates[questId]
+    if not template then return false end
+
+    self.ActiveQuests[player] = self.ActiveQuests[player] or {}
+
+    if self.ActiveQuests[player][questId] then
+        return false
+    end
+
+    local questData = {
+        Title = template.Title,
+        Complete = false,
+        Progress = {}
+    }
+
+    for _, objective in ipairs(template.Objectives) do
+        questData.Progress[objective.Id] = {
+            Current = 0,
+            Goal = objective.Goal
+        }
+    end
+
+    self.ActiveQuests[player][questId] = questData
+    return true
+end
+
+function QuestService:AddProgress(player, objectiveId, amount)
+    local playerQuests = self.ActiveQuests[player]
+    if not playerQuests then return end
+
+    for questId, questData in pairs(playerQuests) do
+        if not questData.Complete and questData.Progress[objectiveId] then
+            local progress = questData.Progress[objectiveId]
+            progress.Current = math.clamp(
+                progress.Current + amount,
+                0,
+                progress.Goal
+            )
+
+            self:CheckCompletion(player, questId)
+        end
+    end
+end
+
+function QuestService:CheckCompletion(player, questId)
+    local questData = self.ActiveQuests[player][questId]
+    local template = QuestTemplates[questId]
+
+    for _, objective in ipairs(template.Objectives) do
+        local progress = questData.Progress[objective.Id]
+        if progress.Current < progress.Goal then
+            return false
+        end
+    end
+
+    questData.Complete = true
+    self:GiveRewards(player, template.Rewards)
+    return true
+end
+
+function QuestService:GiveRewards(player, rewards)
+    local profile = require(script.Parent.PlayerProfiles):Get(player)
+    if not profile then return end
+
+    for rewardName, amount in pairs(rewards) do
+        profile[rewardName] = (profile[rewardName] or 0) + amount
+    end
+end
+
+return QuestService</code></pre>
+          </div>
+
+          <div class="script-card">
+            <div class="script-info">
+              <h3>6. UI Controller With Animations</h3>
+              <p>LocalScript controller for animated frames, button sounds, menu switching, and smooth tween behavior.</p>
+            </div>
+            <div class="window-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+            <pre><code>local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+
+local player = Players.LocalPlayer
+local gui = player.PlayerGui:WaitForChild("MainGui")
+local sidebar = gui:WaitForChild("Sidebar")
+local pages = gui:WaitForChild("Pages")
+
+local openTween = TweenInfo.new(0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+local closeTween = TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+
+local currentPage = nil
+
+local function tween(object, properties, info)
+    local animation = TweenService:Create(object, info or openTween, properties)
+    animation:Play()
+    return animation
+end
+
+local function hidePage(page)
+    tween(page, {
+        Position = UDim2.fromScale(0.5, 0.57),
+        GroupTransparency = 1
+    }, closeTween)
+
+    task.delay(0.22, function()
+        if currentPage ~= page then
+            page.Visible = false
+        end
+    end)
+end
+
+local function showPage(page)
+    page.Visible = true
+    page.Position = UDim2.fromScale(0.5, 0.57)
+    page.GroupTransparency = 1
+
+    tween(page, {
+        Position = UDim2.fromScale(0.5, 0.5),
+        GroupTransparency = 0
+    }, openTween)
+end
+
+local function switchPage(pageName)
+    local page = pages:FindFirstChild(pageName)
+    if not page then return end
+
+    if currentPage == page then
+        hidePage(page)
+        currentPage = nil
+        return
+    end
+
+    if currentPage then
+        hidePage(currentPage)
+    end
+
+    currentPage = page
+    showPage(page)
+end
+
+for _, button in ipairs(sidebar:GetChildren()) do
+    if button:IsA("TextButton") or button:IsA("ImageButton") then
+        button.MouseEnter:Connect(function()
+            tween(button, {Size = button.Size + UDim2.fromOffset(8, 8)}, TweenInfo.new(0.18))
+        end)
+
+        button.MouseLeave:Connect(function()
+            tween(button, {Size = button:GetAttribute("DefaultSize") or button.Size}, TweenInfo.new(0.18))
+        end)
+
+        button.MouseButton1Click:Connect(function()
+            switchPage(button.Name:gsub("Button", ""))
+        end)
+    end
+end</code></pre>
+          </div>
+
+          <div class="script-card">
+            <div class="script-info">
+              <h3>7. Round System With Rewards</h3>
+              <p>Full round controller with intermission, map choosing, teleporting players, timers, winners, and rewards.</p>
+            </div>
+            <div class="window-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+            <pre><code>local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local RoundRemote = ReplicatedStorage:WaitForChild("RoundRemote")
+local Maps = ReplicatedStorage:WaitForChild("Maps")
+local ActiveMap = workspace:WaitForChild("ActiveMap")
+
+local INTERMISSION = 20
+local ROUND_TIME = 180
+local MIN_PLAYERS = 2
+
+local function broadcast(state, timeLeft, message)
+    RoundRemote:FireAllClients({
+        State = state,
+        TimeLeft = timeLeft,
+        Message = message
+    })
+end
+
+local function getAlivePlayers()
+    local alive = {}
+
+    for _, player in ipairs(Players:GetPlayers()) do
+        local character = player.Character
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+
+        if humanoid and humanoid.Health > 0 then
+            table.insert(alive, player)
+        end
+    end
+
+    return alive
+end
+
+local function chooseMap()
+    local mapList = Maps:GetChildren()
+    if #mapList == 0 then return nil end
+
+    return mapList[math.random(1, #mapList)]:Clone()
+end
+
+local function clearMap()
+    for _, item in ipairs(ActiveMap:GetChildren()) do
+        item:Destroy()
+    end
+end
+
+local function teleportPlayers(map)
+    local spawns = map:WaitForChild("Spawns"):GetChildren()
+
+    for index, player in ipairs(Players:GetPlayers()) do
+        local character = player.Character or player.CharacterAdded:Wait()
+        local root = character:WaitForChild("HumanoidRootPart")
+
+        local spawnPoint = spawns[((index - 1) % #spawns) + 1]
+        root.CFrame = spawnPoint.CFrame + Vector3.new(0, 4, 0)
+    end
+end
+
+local function rewardWinner(player)
+    local stats = player:FindFirstChild("leaderstats")
+    if not stats then return end
+
+    local coins = stats:FindFirstChild("Coins")
+    if coins then
+        coins.Value += 500
+    end
+end
+
+while true do
+    while #Players:GetPlayers() < MIN_PLAYERS do
+        broadcast("Waiting", 0, "Waiting for players...")
+        task.wait(2)
+    end
+
+    for timeLeft = INTERMISSION, 0, -1 do
+        broadcast("Intermission", timeLeft, "Next round starting")
+        task.wait(1)
+    end
+
+    clearMap()
+
+    local map = chooseMap()
+    if not map then
+        broadcast("Error", 0, "No maps available")
+        task.wait(5)
+        continue
+    end
+
+    map.Parent = ActiveMap
+    teleportPlayers(map)
+
+    local winner = nil
+
+    for timeLeft = ROUND_TIME, 0, -1 do
+        local alive = getAlivePlayers()
+
+        if #alive == 1 then
+            winner = alive[1]
+            break
+        elseif #alive == 0 then
+            break
+        end
+
+        broadcast("Round", timeLeft, "Survive until the end")
+        task.wait(1)
+    end
+
+    if winner then
+        rewardWinner(winner)
+        broadcast("Finished", 0, winner.Name .. " won the round!")
+    else
+        broadcast("Finished", 0, "Round ended with no winner")
+    end
+
+    task.wait(8)
+end</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills">
+      <div class="container">
+        <h2 class="section-title">Skills</h2>
+        <div class="grid cards">
+          <div class="card"><h3>Roblox Lua</h3><p>Server scripts, local scripts, module scripts, events, functions, and clean code structure.</p></div>
+          <div class="card"><h3>Gameplay Systems</h3><p>Shops, rounds, quests, enemies, abilities, rewards, leaderstats, and saving systems.</p></div>
+          <div class="card"><h3>Building</h3><p>Maps, layouts, models, game areas, and clean player-friendly spaces.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="container">
+        <h2 class="section-title">Contact</h2>
+        <div class="grid cards">
+          <div class="card"><h3>Discord</h3><p>spark_dev01</p></div>
+          <div class="card"><h3>Roblox</h3><p>JUNGKOOK67549871</p></div>
+          <div class="card"><h3>Email</h3><p>zenthr0smc@gmail.com</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Spark_Dev01 Developer Portfolio
+  </footer>
+<script src="script.js"></script>
+</html>
